@@ -24,6 +24,6 @@ const post = Astro.props as Props;
 const { Content } = await render(post);
 ---
 
-<BlogPost {...post.data} postSlug={post.id}>
+<BlogPost {...post.data}>
   <Content />
 </BlogPost>
