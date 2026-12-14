@@ -42,9 +42,6 @@ function externalImageOrigins(): string[] {
   return [...new Set(origins)];
 }
 
-const beybladeSource = () => readFileSync(resolve(root, 'src/pages/beyblade.astro'), 'utf8');
-const iframeTags = () => beybladeSource().match(/<iframe[\s\S]*?>/g) ?? [];
-
 describe('vercel.json security headers', () => {
   test('vercel.json exists', () => {
     expect(existsSync(vercelJsonPath)).toBe(true);
@@ -85,20 +82,15 @@ describe('vercel.json security headers', () => {
     expect(imgSrc).toEqual(expect.arrayContaining(origins));
   });
 
-  test('CSP frame-src lists the /beyblade iframe hosts', () => {
-    const frameSrc = cspDirectives().get('frame-src') ?? [];
-    const hosts = iframeTags().map((tag) => new URL(tag.match(/\ssrc="([^"]+)"/)![1]).origin);
-    expect(hosts.length).toBeGreaterThan(0);
-    expect(frameSrc).toEqual(expect.arrayContaining(hosts));
+  test('CSP disallows all frames', () => {
+    expect(cspDirectives().get('frame-src')).toEqual(["'none'"]);
   });
 });
 
-describe('/beyblade embeds', () => {
-  test('every iframe has a sandbox attribute', () => {
-    const tags = iframeTags();
-    expect(tags.length).toBeGreaterThan(0);
-    for (const tag of tags) {
-      expect(tag).toMatch(/\ssandbox="[^"]*"/);
+describe('/beyblade removed', () => {
+  test('page, layout and assets are gone', () => {
+    for (const path of ['src/pages/beyblade.astro', 'src/layouts/BeyLayout.astro', 'public/beyblade']) {
+      expect(existsSync(resolve(root, path)), path).toBe(false);
     }
   });
 });
