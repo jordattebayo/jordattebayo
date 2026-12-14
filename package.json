@@ -28,7 +28,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.55.0",
-    "vitest": "^3.2.6"
+    "vitest": "^4.1.11"
   },
   "pnpm": {
     "overrides": {
